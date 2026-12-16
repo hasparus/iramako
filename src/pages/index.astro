@@ -123,7 +123,7 @@ const productListSchema = {
         productsByCategory.map((group) => (
           <div id={group.category} class="mt-16 scroll-mt-24 sm:mt-20">
             <h3 class="m-0 mb-8 border-b border-rule pb-4 text-sm font-bold uppercase tracking-[0.14em] text-muted">
-              {group.label}
+              {group.category}
             </h3>
             <ul class="m-0 grid list-none grid-cols-2 gap-x-[clamp(4px,3vw,36px)] gap-y-8 p-0 lg:grid-cols-4">
               {group.items.map((product) => (

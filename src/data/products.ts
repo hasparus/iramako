@@ -11,7 +11,8 @@ import hydrolatNeroli from "../assets/products/hydrolat-neroli.webp";
 import olejekRozmaryn from "../assets/products/olejek-rozmaryn.webp";
 import olejekLawenda from "../assets/products/olejek-lawenda.webp";
 
-export type Category = "kremy" | "hydrolaty" | "glinki" | "olejki" | "zapachy";
+const categories = ["kremy", "hydrolaty", "glinki", "olejki", "zapachy"] as const;
+export type Category = (typeof categories)[number];
 
 export interface Ingredient {
   name: string;
@@ -26,9 +27,8 @@ export interface Variant {
   alt?: string;
 }
 
-export interface Product {
+interface ProductBase {
   slug: string;
-  category: Category;
   /** linia produktu, np. "Odżywianie" — pełni rolę eyebrow */
   line: string;
   /** krótka nazwa do siatki i nawigacji */
@@ -41,29 +41,33 @@ export interface Product {
   image: ImageMetadata;
   alt: string;
   intro: string;
-  forWhom?: string;
-  allergens?: string;
-  notes?: Ingredient[];
-  scent?: string;
   usage: string[];
   ingredients: Ingredient[];
   inci: string;
   research: string[];
-  packaging?: string;
   warnings: string;
 }
 
-export const categoryLabels: Record<Category, string> = {
-  kremy: "kremy",
-  hydrolaty: "hydrolaty",
-  glinki: "glinki",
-  olejki: "olejki",
-  zapachy: "zapachy",
-};
+interface Fragrance extends ProductBase {
+  category: "zapachy";
+  origin: string;
+  notes: { name: string; description: string }[];
+  allergens: string;
+}
+
+interface Skincare extends ProductBase {
+  category: Exclude<Category, "zapachy">;
+  forWhom: string;
+  packaging: string;
+  scent?: string;
+}
+
+export type Product = Fragrance | Skincare;
 
 const eauDeToilette = {
   category: "zapachy",
   line: "Eau de Toilette | EDT",
+  origin: "stworzona we Wrocławiu",
   fullName: "Botaniczna woda toaletowa",
   image: placeholder,
   alt: "",
@@ -79,7 +83,7 @@ const eauDeToilette = {
   ingredients: [],
   research: [],
   warnings: "Unikać kontaktu z oczami. Zaprzestać używania w razie podrażnienia skóry.",
-} satisfies Partial<Product>;
+} satisfies Partial<Fragrance>;
 
 export const products: Product[] = [
   {
@@ -575,12 +579,9 @@ export const products: Product[] = [
   },
 ];
 
-export const productsByCategory = (
-  ["kremy", "hydrolaty", "glinki", "olejki", "zapachy"] as Category[]
-)
+export const productsByCategory = categories
   .map((category) => ({
     category,
-    label: categoryLabels[category],
     items: products.filter((p) => p.category === category),
   }))
   .filter((group) => group.items.length > 0);
