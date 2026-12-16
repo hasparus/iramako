@@ -172,7 +172,10 @@ const productListSchema = {
                       <div
                         role="radiogroup"
                         aria-label={`pojemność — ${product.name}`}
-                        class="inline-flex border border-rule has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black"
+                        class:list={[
+                          "grid grid-flow-col auto-cols-fr border border-rule has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-black",
+                          product.variants.length > 2 && "w-full",
+                        ]}
                       >
                         {product.variants.map((variant, i) => (
                           <button
@@ -182,7 +185,10 @@ const productListSchema = {
                             data-price={variant.price}
                             aria-checked={i === 0 ? "true" : "false"}
                             tabindex={i === 0 ? "0" : "-1"}
-                            class="cursor-pointer whitespace-nowrap px-1 sm:px-2 xl:px-3 py-1.5 text-sm text-muted outline-none hover:text-ink aria-checked:bg-ink aria-checked:text-paper"
+                            class:list={[
+                              "cursor-pointer whitespace-nowrap text-sm text-muted outline-none hover:text-ink aria-checked:bg-ink aria-checked:text-paper",
+                              product.variants.length > 2 ? "min-h-11" : "px-1 py-1.5 sm:px-2 xl:px-3",
+                            ]}
                           >
                             {variant.size}
                           </button>
