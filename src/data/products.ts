@@ -35,6 +35,7 @@ export interface Product {
   name: string;
   /** pełna nazwa / podtytuł */
   fullName: string;
+  ogDescription: string;
   variants: Variant[];
   accent: string;
   image: ImageMetadata;
@@ -86,6 +87,8 @@ export const products: Product[] = [
     category: "kremy",
     line: "Odżywianie",
     name: "krem odżywczy róża + malina",
+    ogDescription:
+      "Odżywczy krem róża + malina z retinolem roślinnym 2% do pielęgnacji skóry suchej, wrażliwej i dojrzałej.",
     fullName: "Krem do twarzy z retinolem roślinnym 2%",
     variants: [
       { size: "30 ml", price: "90 zł" },
@@ -164,6 +167,8 @@ export const products: Product[] = [
     category: "kremy",
     line: "Nawilżanie",
     name: "krem nawilżający róża + malina",
+    ogDescription:
+      "Nawilżający krem róża + malina z witaminą B3 do codziennej pielęgnacji skóry wrażliwej, atopowej lub suchej.",
     fullName: "Nawilżający krem do twarzy z witaminą B3",
     variants: [
       { size: "30 ml", price: "90 zł" },
@@ -249,6 +254,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat różany",
+    ogDescription:
+      "Hydrolat z płatków róży damasceńskiej do każdego typu cery, szczególnie wrażliwej, suchej i dojrzałej.",
     fullName: "Hydrolat z płatków róży damasceńskiej",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#b5235c",
@@ -287,6 +294,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat neroli",
+    ogDescription:
+      "Hydrolat neroli z kwiatów gorzkiej pomarańczy do pielęgnacji skóry suchej, wrażliwej, dojrzałej i pozbawionej blasku.",
     fullName: "Hydrolat z kwiatów gorzkiej pomarańczy",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#D97A66",
@@ -325,6 +334,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat z arbuza",
+    ogDescription:
+      "Hydrolat z miąższu arbuza do pielęgnacji skóry odwodnionej, suchej, wrażliwej i zmęczonej.",
     fullName: "Hydrolat z miąższu owocu arbuza",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#e45050",
@@ -363,6 +374,8 @@ export const products: Product[] = [
     category: "glinki",
     line: "Oczyszczanie",
     name: "kaolin biała glinka",
+    ogDescription:
+      "Biała glinka kaolinowa do pielęgnacji każdego typu cery, od suchej i wrażliwej po tłustą i mieszaną.",
     fullName: "Mineralna glinka kaolinowa",
     variants: [{ size: "40 g", price: "40 zł" }],
     accent: "#5f6f8c",
@@ -397,6 +410,8 @@ export const products: Product[] = [
     category: "olejki",
     line: "Olejek",
     name: "olejek do twarzy lawenda + werbena",
+    ogDescription:
+      "Lekki olejek do twarzy lawenda + werbena do pielęgnacji skóry normalnej, wrażliwej i suchej.",
     fullName: "Lekki olejek do twarzy",
     variants: [{ size: "30 ml", price: "50 zł" }],
     accent: "#7d639b",
@@ -466,6 +481,8 @@ export const products: Product[] = [
     category: "olejki",
     line: "Olejek",
     name: "olejek do twarzy rozmaryn + werbena",
+    ogDescription:
+      "Lekki olejek do twarzy rozmaryn + werbena do pielęgnacji skóry normalnej, wrażliwej i suchej.",
     fullName: "Lekki olejek do twarzy",
     variants: [{ size: "30 ml", price: "50 zł" }],
     accent: "#6b8c5e",
@@ -528,6 +545,8 @@ export const products: Product[] = [
     ...eauDeToilette,
     slug: "uno",
     name: "UNO",
+    ogDescription:
+      "UNO to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
     accent: "#849562",
     notes: [
       { name: "Rodzina zapachowa", description: "zielono balsamiczna, z cytrusowymi akcentami" },
@@ -542,6 +561,8 @@ export const products: Product[] = [
     ...eauDeToilette,
     slug: "szesc",
     name: "SZEŚĆ",
+    ogDescription:
+      "SZEŚĆ to botaniczna woda toaletowa z Wrocławia. Bergamotka, sosna i liście fiołka łączą się z mirrą, wanilią i czystkiem.",
     accent: "#93694c",
     notes: [
       { name: "Rodzina zapachowa", description: "drzewno-balsamiczna z zielonymi i orientalnymi akcentami." },

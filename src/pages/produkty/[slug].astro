@@ -48,6 +48,7 @@ const schema = {
   title={`${product.name} | iramako`}
   {/* intro to cały akapit — na kartę i do wyniku wyszukiwania idzie
       nazwa produktu i to, dla kogo jest */}
+  ogDescription={product.ogDescription}
   description={`${product.fullName}. ${product.forWhom ?? product.intro}`}
   {...product.image.src !== placeholder.src && {
     // src/pages/og/produkty/[slug].png.ts

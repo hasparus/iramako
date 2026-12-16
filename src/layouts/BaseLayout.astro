@@ -6,6 +6,7 @@ import "../styles/global.css";
 const {
   title = "iramako | kosmetyki bez nadmiaru",
   description = "tworzone we Wrocławiu z myślą o codziennym komforcie skóry. proste formuły. świadoma pielęgnacja",
+  ogDescription = description,
   // new filename on every swap: scrapers cache an og image by URL forever
   image = "/og-sloik-w-paprociach-2.jpg",
   imageAlt = "Słoik kremu iramako wśród paproci",
@@ -46,7 +47,7 @@ const organizationSchema = {
     <meta property="og:site_name" content="iramako" />
     <meta property="og:locale" content="pl_PL" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={shareUrl} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
