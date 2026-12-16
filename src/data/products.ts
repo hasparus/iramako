@@ -1,3 +1,4 @@
+import placeholder from "../assets/products/placeholder.webp";
 import type { ImageMetadata } from "astro";
 import kremOdzywczy from "../assets/products/krem-odzywczy.webp";
 import kremNawilzajacy from "../assets/products/krem-nawilzajacy.webp";
@@ -10,7 +11,7 @@ import hydrolatNeroli from "../assets/products/hydrolat-neroli.webp";
 import olejekRozmaryn from "../assets/products/olejek-rozmaryn.webp";
 import olejekLawenda from "../assets/products/olejek-lawenda.webp";
 
-export type Category = "kremy" | "hydrolaty" | "glinki" | "olejki";
+export type Category = "kremy" | "hydrolaty" | "glinki" | "olejki" | "zapachy";
 
 export interface Ingredient {
   name: string;
@@ -39,13 +40,15 @@ export interface Product {
   image: ImageMetadata;
   alt: string;
   intro: string;
-  forWhom: string;
+  forWhom?: string;
+  allergens?: string;
+  notes?: Ingredient[];
   scent?: string;
   usage: string[];
   ingredients: Ingredient[];
   inci: string;
   research: string[];
-  packaging: string;
+  packaging?: string;
   warnings: string;
 }
 
@@ -54,7 +57,28 @@ export const categoryLabels: Record<Category, string> = {
   hydrolaty: "hydrolaty",
   glinki: "glinki",
   olejki: "olejki",
+  zapachy: "Zapachy",
 };
+
+const eauDeToilette = {
+  category: "zapachy",
+  line: "Eau de Toilette | EDT",
+  fullName: "Botaniczna woda toaletowa",
+  image: placeholder,
+  alt: "",
+  variants: [
+    { size: "50 ml", price: "270 zł" },
+    { size: "10 ml", price: "70 zł" },
+    { size: "2 ml", price: "20 zł" },
+  ],
+  intro: "Kompozycja zapachowa oparta wyłącznie na roślinnych absolutach i olejkach eterycznych.",
+  usage: [
+    "Stosuj wedle uznania, rozpylając bezpośrednio na skórę, szczególnie na nadgarstki i szyję.",
+  ],
+  ingredients: [],
+  research: [],
+  warnings: "Unikać kontaktu z oczami. Zaprzestać używania w razie podrażnienia skóry.",
+} satisfies Partial<Product>;
 
 export const products: Product[] = [
   {
@@ -500,10 +524,38 @@ export const products: Product[] = [
     warnings:
       "Unikać kontaktu z oczami. W przypadku podrażnień zaprzestać używania.",
   },
+  {
+    ...eauDeToilette,
+    slug: "uno",
+    name: "UNO",
+    accent: "#849562",
+    notes: [
+      { name: "Rodzina zapachowa", description: "zielono balsamiczna, z cytrusowymi akcentami" },
+      { name: "Nuty głowy", description: "bergamotka" },
+      { name: "Nuty serca", description: "liście fiołka" },
+      { name: "Nuty bazy", description: "czystek, tonka" },
+    ],
+    inci: "Alcohol Denat., Citrus Aurantium Bergamia Fruit Oil, Viola Odorata Leaf Extract, Dipteryx Odorata Bean Extract, Cistus Ladaniferus Resin Extract",
+    allergens: "Citrus Aurantium Bergamia Peel Oil, Limonene, Linalool, Linalyl Acetate, Coumarin, Pinene, Citral, Geraniol",
+  },
+  {
+    ...eauDeToilette,
+    slug: "szesc",
+    name: "SZEŚĆ",
+    accent: "#93694c",
+    notes: [
+      { name: "Rodzina zapachowa", description: "drzewno-balsamiczna z zielonymi i orientalnymi akcentami." },
+      { name: "Nuty głowy", description: "bergamotka" },
+      { name: "Nuty serca", description: "sosna, liście fiołka" },
+      { name: "Nuty bazy", description: "mirra, wanilia, czystek" },
+    ],
+    inci: "Alcohol Denat., Citrus Aurantium Bergamia Fruit Oil, Pinus Sylvestris Oil, Commiphora Myrrha Oil, Viola Odorata Leaf Extract, Vanilla Planifolia Fruit Extract, Cistus Ladaniferus Resin Extract, Dipteryx Odorata Bean Extract",
+    allergens: "Citrus Aurantium Bergamia Peel Oil, Limonene, Pinene, Linalool, Linalyl Acetate, Coumarin, Vanillin, Terpinolene, Citral, Anise alcohol, Beta-Caryophyllene, Geraniol, Eugenol",
+  },
 ];
 
 export const productsByCategory = (
-  ["kremy", "hydrolaty", "glinki", "olejki"] as Category[]
+  ["kremy", "hydrolaty", "glinki", "olejki", "zapachy"] as Category[]
 )
   .map((category) => ({
     category,

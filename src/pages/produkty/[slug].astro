@@ -48,7 +48,7 @@ const schema = {
   title={`${product.name} | iramako`}
   {/* intro to cały akapit — na kartę i do wyniku wyszukiwania idzie
       nazwa produktu i to, dla kogo jest */}
-  description={`${product.fullName}. ${product.forWhom}`}
+  description={`${product.fullName}. ${product.forWhom ?? product.intro}`}
   {...product.image.src !== placeholder.src && {
     // src/pages/og/produkty/[slug].png.ts
     image: ogImagePath(product),
@@ -239,10 +239,23 @@ const schema = {
           id="panel-opis"
           aria-labelledby="tab-opis"
         >
+          {product.notes && <p class="mb-4">{product.line} · stworzona we Wrocławiu</p>}
           <p class="m-0">{product.intro}</p>
-          <p class="mt-6 m-0">
-            <span class="font-bold text-ink">Dla kogo? </span>{product.forWhom}
-          </p>
+          {product.notes && (
+            <dl class="mt-6 space-y-2">
+              {product.notes.map(({ name, description }) => (
+                <div>
+                  <dt class="inline font-bold text-ink">{name}: </dt>
+                  <dd class="inline m-0">{description}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {product.forWhom && (
+            <p class="mt-6 m-0">
+              <span class="font-bold text-ink">Dla kogo? </span>{product.forWhom}
+            </p>
+          )}
           {
             product.scent && (
               <p class="mt-6 m-0">
@@ -279,6 +292,12 @@ const schema = {
             <span class="font-bold text-ink">Składniki / Ingredients: </span>
             {product.inci}
           </p>
+          {product.allergens && (
+            <p class="mt-6 text-sm leading-relaxed text-muted">
+              <span class="font-bold text-ink">Potencjalne alergeny: </span>
+              {product.allergens}
+            </p>
+          )}
         </div>
 
         <div
@@ -295,10 +314,12 @@ const schema = {
               </p>
             )
           }
-          <p class="mt-6 m-0">
-            <span class="font-bold text-ink">Opakowanie. </span>
-            {product.packaging}
-          </p>
+          {product.packaging && (
+            <p class="mt-6 m-0">
+              <span class="font-bold text-ink">Opakowanie. </span>
+              {product.packaging}
+            </p>
+          )}
           <p class="mt-6 m-0">
             <span class="font-bold text-ink">Ostrzeżenia. </span>
             {product.warnings}
