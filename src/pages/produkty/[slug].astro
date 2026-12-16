@@ -240,8 +240,14 @@ const schema = {
           id="panel-opis"
           aria-labelledby="tab-opis"
         >
-          {product.notes && <p class="mb-4">{product.line} · stworzona we Wrocławiu</p>}
+          {product.notes && (
+            <p class="mb-4">
+              {product.fullName}<br />
+              {product.line}
+            </p>
+          )}
           <p class="m-0">{product.intro}</p>
+          {product.notes && <p class="mt-4">stworzona we Wrocławiu</p>}
           {product.notes && (
             <dl class="mt-6 space-y-2">
               {product.notes.map(({ name, description }) => (
