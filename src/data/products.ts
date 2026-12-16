@@ -1,4 +1,5 @@
-import placeholder from "../assets/products/placeholder.webp";
+import uno from "../assets/products/uno.webp";
+import szesc from "../assets/products/szesc.webp";
 import type { ImageMetadata } from "astro";
 import kremOdzywczy from "../assets/products/krem-odzywczy.webp";
 import kremNawilzajacy from "../assets/products/krem-nawilzajacy.webp";
@@ -28,6 +29,7 @@ export interface Variant {
 }
 
 interface ProductBase {
+  leaflet?: boolean;
   slug: string;
   /** linia produktu, np. "Odżywianie" — pełni rolę eyebrow */
   line: string;
@@ -69,8 +71,7 @@ const eauDeToilette = {
   line: "Eau de Toilette | EDT",
   origin: "stworzona we Wrocławiu",
   fullName: "Botaniczna woda toaletowa",
-  image: placeholder,
-  alt: "",
+  leaflet: true,
   variants: [
     { size: "50 ml", price: "270 zł" },
     { size: "10 ml", price: "70 zł" },
@@ -548,6 +549,8 @@ export const products: Product[] = [
   {
     ...eauDeToilette,
     slug: "uno",
+    image: uno,
+    alt: "Ulotka uno ze zdjęciem słońca prześwitującego przez liście",
     name: "uno",
     ogDescription:
       "uno to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
@@ -564,6 +567,8 @@ export const products: Product[] = [
   {
     ...eauDeToilette,
     slug: "szesc",
+    image: szesc,
+    alt: "Ulotka sześć ze zdjęciem leśnej ścieżki w świetle zachodzącego słońca",
     name: "sześć",
     ogDescription:
       "sześć to botaniczna woda toaletowa z Wrocławia. Bergamotka, sosna i liście fiołka łączą się z mirrą, wanilią i czystkiem.",

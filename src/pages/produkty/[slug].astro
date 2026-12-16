@@ -8,7 +8,6 @@ import Section from "../../components/Section.astro";
 import Button from "../../components/Button.astro";
 import ContactIcon from "../../components/icons/Contact.astro";
 import { products } from "../../data/products";
-import placeholder from "../../assets/products/placeholder.webp";
 import { ogImagePath } from "../../lib/og";
 
 export function getStaticPaths() {
@@ -26,10 +25,7 @@ const schema = {
   "@type": "Product",
   name: `${product.name} — ${product.fullName}`,
   description: product.intro,
-  // ponytail: skip placeholder — no real photo to put in structured data
-  ...(product.image.src !== placeholder.src && {
-    image: new URL(product.image.src, Astro.site).toString(),
-  }),
+  image: new URL(product.image.src, Astro.site).toString(),
   brand: { "@type": "Brand", name: "iramako" },
   category: product.category,
   offers: product.variants
@@ -48,14 +44,10 @@ const schema = {
   title={`${product.name} | iramako`}
   ogDescription={product.ogDescription}
   description={`${product.fullName}. ${product.category === "zapachy" ? product.intro : product.forWhom}`}
-  {...product.image.src !== placeholder.src && {
-    // src/pages/og/produkty/[slug].png.ts
-    image: ogImagePath(product),
-    // the image shows the prices too, so the alt says them
-    imageAlt: `${product.name}: ${product.alt}. ${product.variants
-      .map((v) => `${v.price} · ${v.size}`)
-      .join(", ")}`,
-  }}
+  image={ogImagePath(product)}
+  imageAlt={`${product.name}: ${product.alt}. ${product.variants
+    .map((v) => `${v.price} · ${v.size}`)
+    .join(", ")}`}
 >
   <script
     type="application/ld+json"
@@ -87,7 +79,7 @@ const schema = {
             the mask and softens its otherwise-hard skewed edge. */
         }
         {
-          product.image.src !== placeholder.src && (
+          !product.leaflet && (
             <div
               aria-hidden="true"
               data-shadow-fade

@@ -10,7 +10,6 @@ import Photo from "../components/Image.astro";
 import heroImage from "../assets/4 słoiki_miękki cień.png";
 import sloikWPaprociach from "../assets/sloik-w-paprociach.webp";
 import { photosOf, products, productsByCategory } from "../data/products";
-import placeholder from "../assets/products/placeholder.webp";
 
 const instagramUrl = "https://www.instagram.com/ira.mako/";
 
@@ -24,10 +23,7 @@ const productListSchema = {
       "@type": "Product",
       name: product.name,
       description: product.intro.split(". ")[0] + ".",
-      // ponytail: skip placeholder — no real photo to put in structured data
-      ...(product.image.src !== placeholder.src && {
-        image: new URL(product.image.src, Astro.site).toString(),
-      }),
+      image: new URL(product.image.src, Astro.site).toString(),
       brand: { "@type": "Brand", name: "iramako" },
     },
   })),
@@ -138,14 +134,13 @@ const productListSchema = {
                     <figure class="relative isolate m-0 flex h-40 items-center justify-center sm:h-48">
                       {/* cast shadow: a second copy of the photo, flattened onto
                           the "floor" and skewed up-right as if lit from lower-left.
-                          blur on the wrapper (after the mask) softens its edge.
-                          skipped for the placeholder — no real photo to cast. */}
+                          blur on the wrapper (after the mask) softens its edge. */}
                       {photosOf(product).map((photo, i) => (
                         // one photo per size; the size picker below unhides
                         // the one that matches. `contents` keeps the shadow
                         // positioned against the figure.
                         <div data-size-photo class="contents" hidden={i > 0}>
-                          {photo.image.src !== placeholder.src && (
+                          {!product.leaflet && (
                             <div
                               aria-hidden="true"
                               class="pointer-events-none absolute bottom-1 left-[calc(50%-var(--shadow-x))] -z-10 blur-xs"
