@@ -58,7 +58,7 @@ export const categoryLabels: Record<Category, string> = {
   hydrolaty: "hydrolaty",
   glinki: "glinki",
   olejki: "olejki",
-  zapachy: "Zapachy",
+  zapachy: "zapachy",
 };
 
 const eauDeToilette = {
@@ -544,9 +544,9 @@ export const products: Product[] = [
   {
     ...eauDeToilette,
     slug: "uno",
-    name: "UNO",
+    name: "uno",
     ogDescription:
-      "UNO to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
+      "uno to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
     accent: "#849562",
     notes: [
       { name: "Rodzina zapachowa", description: "zielono balsamiczna, z cytrusowymi akcentami" },
@@ -560,9 +560,9 @@ export const products: Product[] = [
   {
     ...eauDeToilette,
     slug: "szesc",
-    name: "SZEŚĆ",
+    name: "sześć",
     ogDescription:
-      "SZEŚĆ to botaniczna woda toaletowa z Wrocławia. Bergamotka, sosna i liście fiołka łączą się z mirrą, wanilią i czystkiem.",
+      "sześć to botaniczna woda toaletowa z Wrocławia. Bergamotka, sosna i liście fiołka łączą się z mirrą, wanilią i czystkiem.",
     accent: "#93694c",
     notes: [
       { name: "Rodzina zapachowa", description: "drzewno-balsamiczna z zielonymi i orientalnymi akcentami." },
