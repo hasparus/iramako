@@ -81,9 +81,9 @@ const { instagramUrl } = Astro.props;
           {
             /* no splash on these — the dropdown already marks the hovered
               row with its own underline */
-            productsByCategory.map(({ category, label }) => (
+            productsByCategory.map(({ category }) => (
               <NavLink href={`/#${category}`} class="py-0.5">
-                {label}
+                {category}
               </NavLink>
             ))
           }

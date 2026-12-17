@@ -1,3 +1,5 @@
+import uno from "../assets/products/uno.webp";
+import szesc from "../assets/products/szesc.webp";
 import type { ImageMetadata } from "astro";
 import kremOdzywczy from "../assets/products/krem-odzywczy.webp";
 import kremNawilzajacy from "../assets/products/krem-nawilzajacy.webp";
@@ -10,7 +12,8 @@ import hydrolatNeroli from "../assets/products/hydrolat-neroli.webp";
 import olejekRozmaryn from "../assets/products/olejek-rozmaryn.webp";
 import olejekLawenda from "../assets/products/olejek-lawenda.webp";
 
-export type Category = "kremy" | "hydrolaty" | "glinki" | "olejki";
+const categories = ["kremy", "hydrolaty", "glinki", "olejki", "zapachy"] as const;
+export type Category = (typeof categories)[number];
 
 export interface Ingredient {
   name: string;
@@ -25,36 +28,63 @@ export interface Variant {
   alt?: string;
 }
 
-export interface Product {
+interface ProductBase {
+  leaflet?: boolean;
   slug: string;
-  category: Category;
   /** linia produktu, np. "Odżywianie" — pełni rolę eyebrow */
   line: string;
   /** krótka nazwa do siatki i nawigacji */
   name: string;
   /** pełna nazwa / podtytuł */
   fullName: string;
+  ogDescription: string;
   variants: Variant[];
   accent: string;
   image: ImageMetadata;
   alt: string;
   intro: string;
-  forWhom: string;
-  scent?: string;
   usage: string[];
   ingredients: Ingredient[];
   inci: string;
   research: string[];
-  packaging: string;
   warnings: string;
 }
 
-export const categoryLabels: Record<Category, string> = {
-  kremy: "kremy",
-  hydrolaty: "hydrolaty",
-  glinki: "glinki",
-  olejki: "olejki",
-};
+interface Fragrance extends ProductBase {
+  category: "zapachy";
+  origin: string;
+  notes: { name: string; description: string }[];
+  allergens: string;
+}
+
+interface Skincare extends ProductBase {
+  category: Exclude<Category, "zapachy">;
+  forWhom: string;
+  packaging: string;
+  scent?: string;
+}
+
+export type Product = Fragrance | Skincare;
+
+const eauDeToilette = {
+  category: "zapachy",
+  line: "Eau de Toilette | EDT",
+  origin: "stworzona we Wrocławiu",
+  fullName: "Botaniczna woda toaletowa",
+  leaflet: true,
+  variants: [
+    { size: "50 ml", price: "270 zł" },
+    { size: "10 ml", price: "70 zł" },
+    { size: "2 ml", price: "20 zł" },
+  ],
+  intro: "Kompozycja zapachowa oparta wyłącznie na roślinnych absolutach i olejkach eterycznych.",
+  usage: [
+    "Stosuj wedle uznania, rozpylając bezpośrednio na skórę, szczególnie na nadgarstki i szyję.",
+  ],
+  ingredients: [],
+  research: [],
+  warnings: "Unikać kontaktu z oczami. Zaprzestać używania w razie podrażnienia skóry.",
+} satisfies Partial<Fragrance>;
 
 export const products: Product[] = [
   {
@@ -62,6 +92,8 @@ export const products: Product[] = [
     category: "kremy",
     line: "Odżywianie",
     name: "krem odżywczy róża + malina",
+    ogDescription:
+      "Odżywczy krem róża + malina z retinolem roślinnym 2% do pielęgnacji skóry suchej, wrażliwej i dojrzałej.",
     fullName: "Krem do twarzy z retinolem roślinnym 2%",
     variants: [
       { size: "30 ml", price: "90 zł" },
@@ -140,6 +172,8 @@ export const products: Product[] = [
     category: "kremy",
     line: "Nawilżanie",
     name: "krem nawilżający róża + malina",
+    ogDescription:
+      "Nawilżający krem róża + malina z witaminą B3 do codziennej pielęgnacji skóry wrażliwej, atopowej lub suchej.",
     fullName: "Nawilżający krem do twarzy z witaminą B3",
     variants: [
       { size: "30 ml", price: "90 zł" },
@@ -225,6 +259,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat różany",
+    ogDescription:
+      "Hydrolat z płatków róży damasceńskiej do każdego typu cery, szczególnie wrażliwej, suchej i dojrzałej.",
     fullName: "Hydrolat z płatków róży damasceńskiej",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#b5235c",
@@ -263,6 +299,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat neroli",
+    ogDescription:
+      "Hydrolat neroli z kwiatów gorzkiej pomarańczy do pielęgnacji skóry suchej, wrażliwej, dojrzałej i pozbawionej blasku.",
     fullName: "Hydrolat z kwiatów gorzkiej pomarańczy",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#D97A66",
@@ -301,6 +339,8 @@ export const products: Product[] = [
     category: "hydrolaty",
     line: "Tonizacja",
     name: "hydrolat z arbuza",
+    ogDescription:
+      "Hydrolat z miąższu arbuza do pielęgnacji skóry odwodnionej, suchej, wrażliwej i zmęczonej.",
     fullName: "Hydrolat z miąższu owocu arbuza",
     variants: [{ size: "100 ml", price: "40 zł" }],
     accent: "#e45050",
@@ -339,6 +379,8 @@ export const products: Product[] = [
     category: "glinki",
     line: "Oczyszczanie",
     name: "kaolin biała glinka",
+    ogDescription:
+      "Biała glinka kaolinowa do pielęgnacji każdego typu cery, od suchej i wrażliwej po tłustą i mieszaną.",
     fullName: "Mineralna glinka kaolinowa",
     variants: [{ size: "40 g", price: "40 zł" }],
     accent: "#5f6f8c",
@@ -373,6 +415,8 @@ export const products: Product[] = [
     category: "olejki",
     line: "Olejek",
     name: "olejek do twarzy lawenda + werbena",
+    ogDescription:
+      "Lekki olejek do twarzy lawenda + werbena do pielęgnacji skóry normalnej, wrażliwej i suchej.",
     fullName: "Lekki olejek do twarzy",
     variants: [{ size: "30 ml", price: "50 zł" }],
     accent: "#7d639b",
@@ -442,6 +486,8 @@ export const products: Product[] = [
     category: "olejki",
     line: "Olejek",
     name: "olejek do twarzy rozmaryn + werbena",
+    ogDescription:
+      "Lekki olejek do twarzy rozmaryn + werbena do pielęgnacji skóry normalnej, wrażliwej i suchej.",
     fullName: "Lekki olejek do twarzy",
     variants: [{ size: "30 ml", price: "50 zł" }],
     accent: "#6b8c5e",
@@ -500,14 +546,47 @@ export const products: Product[] = [
     warnings:
       "Unikać kontaktu z oczami. W przypadku podrażnień zaprzestać używania.",
   },
+  {
+    ...eauDeToilette,
+    slug: "uno",
+    image: uno,
+    alt: "Ulotka uno ze zdjęciem słońca prześwitującego przez liście",
+    name: "uno",
+    ogDescription:
+      "uno to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
+    accent: "#849562",
+    notes: [
+      { name: "Rodzina zapachowa", description: "zielono balsamiczna, z cytrusowymi akcentami" },
+      { name: "Nuty głowy", description: "bergamotka" },
+      { name: "Nuty serca", description: "liście fiołka" },
+      { name: "Nuty bazy", description: "czystek, tonka" },
+    ],
+    inci: "Alcohol Denat., Citrus Aurantium Bergamia Fruit Oil, Viola Odorata Leaf Extract, Dipteryx Odorata Bean Extract, Cistus Ladaniferus Resin Extract",
+    allergens: "Citrus Aurantium Bergamia Peel Oil, Limonene, Linalool, Linalyl Acetate, Coumarin, Pinene, Citral, Geraniol",
+  },
+  {
+    ...eauDeToilette,
+    slug: "szesc",
+    image: szesc,
+    alt: "Ulotka sześć ze zdjęciem leśnej ścieżki w świetle zachodzącego słońca",
+    name: "sześć",
+    ogDescription:
+      "sześć to botaniczna woda toaletowa z Wrocławia. Bergamotka, sosna i liście fiołka łączą się z mirrą, wanilią i czystkiem.",
+    accent: "#93694c",
+    notes: [
+      { name: "Rodzina zapachowa", description: "drzewno-balsamiczna z zielonymi i orientalnymi akcentami." },
+      { name: "Nuty głowy", description: "bergamotka" },
+      { name: "Nuty serca", description: "sosna, liście fiołka" },
+      { name: "Nuty bazy", description: "mirra, wanilia, czystek" },
+    ],
+    inci: "Alcohol Denat., Citrus Aurantium Bergamia Fruit Oil, Pinus Sylvestris Oil, Commiphora Myrrha Oil, Viola Odorata Leaf Extract, Vanilla Planifolia Fruit Extract, Cistus Ladaniferus Resin Extract, Dipteryx Odorata Bean Extract",
+    allergens: "Citrus Aurantium Bergamia Peel Oil, Limonene, Pinene, Linalool, Linalyl Acetate, Coumarin, Vanillin, Terpinolene, Citral, Anise alcohol, Beta-Caryophyllene, Geraniol, Eugenol",
+  },
 ];
 
-export const productsByCategory = (
-  ["kremy", "hydrolaty", "glinki", "olejki"] as Category[]
-)
+export const productsByCategory = categories
   .map((category) => ({
     category,
-    label: categoryLabels[category],
     items: products.filter((p) => p.category === category),
   }))
   .filter((group) => group.items.length > 0);

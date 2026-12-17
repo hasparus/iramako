@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import type { Product } from "../data/products";
-import placeholder from "../assets/products/placeholder.webp";
 import szary from "../assets/splashes/szary.webp";
 
 // bump when the design changes, so the image gets a new URL (see ogImagePath)
@@ -183,8 +182,7 @@ async function productPhoto(
     src: dataUri(data),
     width: info.width,
     height: info.height,
-    // the placeholder is a line drawing: nothing solid to cast a shadow
-    ...(!isPlaceholder(product) &&
+    ...(!product.leaflet &&
       shadow > 0 && {
         shadows: [
           await castShadow(data, shadow),
@@ -203,9 +201,6 @@ async function splash(accent: string, size: number) {
     .toBuffer();
   return dataUri(png);
 }
-
-export const isPlaceholder = (product: Product) =>
-  product.image.src === placeholder.src;
 
 const prices = (product: Product) =>
   product.variants.map((v) => `${v.price} · ${v.size}`);
