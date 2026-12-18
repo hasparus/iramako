@@ -77,7 +77,7 @@ const eauDeToilette = {
     { size: "10 ml", price: "70 zł" },
     { size: "2 ml", price: "20 zł" },
   ],
-  intro: "Kompozycja zapachowa oparta wyłącznie na roślinnych absolutach i olejkach eterycznych.",
+  intro: "Kompozycja zapachowa oparta wyłącznie na roślinnych olejkach eterycznych i absolutach.",
   usage: [
     "Stosuj wedle uznania, rozpylając bezpośrednio na skórę, szczególnie na nadgarstki i szyję.",
   ],
