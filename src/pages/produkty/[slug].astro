@@ -171,7 +171,6 @@ const schema = {
               data-share
               data-share-title={`${product.name} — ${product.fullName}`}
               class="flex size-10 items-center justify-center text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink active:bg-ink/10"
-              aria-label="udostępnij produkt"
             >
               <svg
                 class="size-5"
@@ -188,6 +187,7 @@ const schema = {
                 <path d="M12 15.5V3.5"></path>
                 <path d="M8.25 7.25 12 3.5l3.75 3.75"></path>
               </svg>
+              <span class="sr-only">udostępnij produkt</span>
             </button>
             <span data-share-status role="status" class="share-status"
             ></span>
