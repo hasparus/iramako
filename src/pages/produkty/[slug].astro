@@ -155,11 +155,44 @@ const schema = {
             >{product.category}</span
           ></a
         >
-        <h1
-          class="m-0 mt-4 text-[clamp(1.9rem,3.2vw,2.7rem)] font-bold leading-[1.05] tracking-[-0.04em] text-ink"
-        >
-          {product.name}
-        </h1>
+        <div class="mt-4 flex items-start gap-1">
+          <h1
+            class="m-0 text-[clamp(1.9rem,3.2vw,2.7rem)] font-bold leading-[1.05] tracking-[-0.04em] text-ink"
+          >
+            {product.name}
+          </h1>
+          {
+            /* share: the system sheet where the browser has it, copy-link
+              otherwise. hidden without JS via the base .share rule */
+          }
+          <span class="share relative -my-1 shrink-0 self-start sm:my-0">
+            <button
+              type="button"
+              data-share
+              data-share-title={`${product.name} — ${product.fullName}`}
+              class="flex size-10 items-center justify-center text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink active:bg-ink/10"
+              aria-label="udostępnij produkt"
+            >
+              <svg
+                class="size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4.5 12.5V19A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-6.5"
+                ></path>
+                <path d="M12 15.5V3.5"></path>
+                <path d="M8.25 7.25 12 3.5l3.75 3.75"></path>
+              </svg>
+            </button>
+            <span data-share-status role="status" class="share-status"
+            ></span>
+          </span>
+        </div>
         <p class="mt-2 text-[clamp(1.05rem,1.2vw,1.2rem)] text-muted">
           {product.fullName}
         </p>
@@ -183,6 +216,114 @@ const schema = {
         </div>
       </div>
     </Section>
+
+    <style>
+      /* no JS → a share button that can't share is noise: keep it out of the
+         layout entirely (same :root.js gate the product tabs use) */
+      .share {
+        display: none;
+      }
+      :global(:root.js) .share {
+        display: block;
+      }
+      /* "skopiowano link": a small chip tucked under the icon, right-aligned
+         so on a narrow screen it grows leftwards instead of overflowing */
+      .share-status {
+        position: absolute;
+        top: calc(100% + 0.15rem);
+        right: 0;
+        padding: 0.3rem 0.5rem;
+        background: var(--color-cream);
+        box-shadow:
+          0 0 0 1px var(--color-rule),
+          0 8px 16px -12px rgba(40, 36, 29, 0.6);
+        color: var(--color-ink);
+        font-size: 0.7rem;
+        line-height: 1.2;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition:
+          opacity 0.18s ease,
+          transform 0.18s ease;
+      }
+      .share-status.is-visible {
+        opacity: 1;
+        transform: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .share-status {
+          transition: none;
+        }
+      }
+    </style>
+
+    <script>
+      const shareButton =
+        document.querySelector<HTMLButtonElement>("[data-share]");
+      const shareStatus =
+        document.querySelector<HTMLElement>("[data-share-status]");
+
+      if (shareButton && shareStatus) {
+        // canonical keeps shared links on iramako.pl, even from a preview build
+        const url =
+          document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+            ?.href ?? window.location.href;
+        const title = shareButton.dataset.shareTitle ?? document.title;
+        let reset: number | undefined;
+
+        const confirm = (message: string) => {
+          shareStatus.textContent = message;
+          shareStatus.classList.add("is-visible");
+          window.clearTimeout(reset);
+          reset = window.setTimeout(() => {
+            shareStatus.classList.remove("is-visible");
+            shareStatus.textContent = "";
+          }, 2600);
+        };
+
+        const copyLink = async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            confirm("skopiowano link");
+            return;
+          } catch {
+            // no async clipboard (old Safari, insecure context): legacy copy below
+          }
+          const field = document.createElement("textarea");
+          field.value = url;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.append(field);
+          field.select();
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } catch {
+            copied = false;
+          }
+          field.remove();
+          confirm(copied ? "skopiowano link" : "nie udało się skopiować");
+        };
+
+        shareButton.addEventListener("click", () => {
+          /* phones open the system sheet; desktop browsers that expose share()
+            get the same sheet, the rest copy the link instead */
+          if (typeof navigator.share === "function") {
+            navigator.share({ title, url }).catch((error: DOMException) => {
+              // dismissing the sheet is a choice, not a failure
+              if (error?.name !== "AbortError") void copyLink();
+            });
+            return;
+          }
+          void copyLink();
+        });
+      }
+    </script>
 
     {
       /* ARIA tabs. base (no-JS): tablist hidden, panels stack vertically so
