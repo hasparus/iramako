@@ -7,6 +7,7 @@ import SiteFooter from "../../components/SiteFooter.astro";
 import Section from "../../components/Section.astro";
 import Button from "../../components/Button.astro";
 import ContactIcon from "../../components/icons/Contact.astro";
+import ShareButton from "../../components/ShareButton.astro";
 import { products } from "../../data/products";
 import { ogImagePath } from "../../lib/og";
 
@@ -155,11 +156,17 @@ const schema = {
             >{product.category}</span
           ></a
         >
-        <h1
-          class="m-0 mt-4 text-[clamp(1.9rem,3.2vw,2.7rem)] font-bold leading-[1.05] tracking-[-0.04em] text-ink"
-        >
-          {product.name}
-        </h1>
+        <div class="mt-4 flex items-start gap-3">
+          <h1
+            class="m-0 text-[clamp(1.9rem,3.2vw,2.7rem)] font-bold leading-[1.05] tracking-[-0.04em] text-ink"
+          >
+            {product.name}
+          </h1>
+          <ShareButton
+            title={`${product.name} — iramako`}
+            url={new URL(Astro.url.pathname, Astro.site).toString()}
+          />
+        </div>
         <p class="mt-2 text-[clamp(1.05rem,1.2vw,1.2rem)] text-muted">
           {product.fullName}
         </p>
