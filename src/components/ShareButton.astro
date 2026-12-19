@@ -61,6 +61,8 @@ const { title, url } = Astro.props;
 </style>
 
 <script>
+  import { shareMessage, shareProduct } from "../../scripts/share";
+
   const toast = document.querySelector<HTMLElement>("[data-share-toast]");
   const toastText = document.querySelector<HTMLElement>(
     "[data-share-toast-text]",
@@ -77,42 +79,6 @@ const { title, url } = Astro.props;
     }, 2200);
   };
 
-  const copyText = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // brak asynchronicznego schowka (starsze Safari, kontekst bez HTTPS)
-    }
-    try {
-      const field = document.createElement("textarea");
-      field.value = text;
-      field.readOnly = true;
-      field.style.position = "fixed";
-      field.style.top = "-1000px";
-      field.style.opacity = "0";
-      document.body.append(field);
-      field.select();
-      const ok = document.execCommand("copy");
-      field.remove();
-      return ok;
-    } catch {
-      return false;
-    }
-  };
-
-  // przeglądarka może mieć navigator.share, a jednak nie mieć czym udostępnić
-  // tego linku (np. pulpit bez celu udostępniania) — wtedy od razu kopiujemy
-  // adres zamiast wywoływać okno, które i tak się nie otworzy
-  const canShareLink = (title: string, url: string) => {
-    if (typeof navigator.canShare !== "function") return true;
-    try {
-      return navigator.canShare({ title, url });
-    } catch {
-      return false;
-    }
-  };
-
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-share]",
   )) {
@@ -120,22 +86,9 @@ const { title, url } = Astro.props;
       const url = button.dataset.shareUrl ?? window.location.href;
       const title = button.dataset.shareTitle ?? document.title;
 
-      if (
-        typeof navigator.share === "function" &&
-        canShareLink(title, url)
-      ) {
-        try {
-          await navigator.share({ title, url });
-          return;
-        } catch (error) {
-          // zamknięcie systemowego okna to nie błąd — nic nie pokazujemy
-          if ((error as DOMException | null)?.name === "AbortError") return;
-          // inny błąd: zostaje skopiowanie linku
-        }
-      }
-
-      const copied = await copyText(url);
-      showToast(copied ? "skopiowano link" : "nie udało się skopiować linku");
+      const outcome = await shareProduct({ title, url }, navigator, document);
+      const message = shareMessage(outcome);
+      if (message) showToast(message);
     });
   }
 </script>
