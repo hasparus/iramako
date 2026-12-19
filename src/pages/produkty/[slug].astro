@@ -311,14 +311,22 @@ const schema = {
         };
 
         shareButton.addEventListener("click", () => {
-          /* phones open the system sheet; desktop browsers that expose share()
-            get the same sheet, the rest copy the link instead */
-          if (typeof navigator.share === "function") {
-            navigator.share({ title, url }).catch((error: DOMException) => {
-              // dismissing the sheet is a choice, not a failure
-              if (error?.name !== "AbortError") void copyLink();
-            });
-            return;
+          /* phones open the system sheet when the browser has one; a desktop
+            browser has share() too but would raise an OS dialog nobody asked
+            for, so there — and wherever share() is missing — the link is
+            copied and confirmed instead */
+          const touch = window.matchMedia("(pointer: coarse)").matches;
+          if (touch && typeof navigator.share === "function") {
+            try {
+              const sheet = navigator.share({ title, url });
+              void sheet.catch((error: DOMException) => {
+                // dismissing the sheet is a choice, not a failure
+                if (error?.name !== "AbortError") void copyLink();
+              });
+              return;
+            } catch {
+              // a few browsers throw before returning the promise → copy
+            }
           }
           void copyLink();
         });
