@@ -1,0 +1,126 @@
+---
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+---
+
+{
+  /* udostępnia kanoniczny adres produktu: systemowe okno udostępniania tam,
+    gdzie przeglądarka je ma (telefony), a w pozostałych przypadkach kopiowanie
+    linku do schowka z krótkim potwierdzeniem na dole ekranu */
+}
+<span class="inline-flex shrink-0 self-start">
+  <button
+    type="button"
+    data-share
+    data-share-title={title}
+    data-share-url={url}
+    aria-label="udostępnij produkt"
+    title="udostępnij"
+    class="-mt-1 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-rule text-muted transition-colors duration-150 hover:border-ink hover:text-ink active:border-ink active:text-ink sm:mt-1 sm:size-9"
+  >
+    <svg
+      class="size-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="18" cy="5" r="3"></circle>
+      <circle cx="6" cy="12" r="3"></circle>
+      <circle cx="18" cy="19" r="3"></circle>
+      <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+      <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+    </svg>
+  </button>
+  <span
+    data-share-toast
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-5 opacity-0 transition-opacity duration-200"
+  >
+    <span
+      data-share-toast-text
+      class="rounded-full bg-ink/90 px-4 py-2 text-sm tracking-[0.02em] text-cream"
+    ></span>
+  </span>
+</span>
+
+<style>
+  /* bez JS nie ma czego udostępniać — chowamy kontrolkę zamiast zostawiać
+    martwy przycisk (strona produktu ustawia klasę .js w <head>) */
+  :global(:root:not(.js)) [data-share] {
+    display: none;
+  }
+</style>
+
+<script>
+  const toast = document.querySelector<HTMLElement>("[data-share-toast]");
+  const toastText = document.querySelector<HTMLElement>(
+    "[data-share-toast-text]",
+  );
+  let toastTimer: number | undefined;
+
+  const showToast = (message: string) => {
+    if (!toast || !toastText) return;
+    toastText.textContent = message;
+    toast.classList.replace("opacity-0", "opacity-100");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.classList.replace("opacity-100", "opacity-0");
+    }, 2200);
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // brak asynchronicznego schowka (starsze Safari, kontekst bez HTTPS)
+    }
+    try {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.readOnly = true;
+      field.style.position = "fixed";
+      field.style.top = "-1000px";
+      field.style.opacity = "0";
+      document.body.append(field);
+      field.select();
+      const ok = document.execCommand("copy");
+      field.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-share]",
+  )) {
+    button.addEventListener("click", async () => {
+      const url = button.dataset.shareUrl ?? window.location.href;
+      const title = button.dataset.shareTitle ?? document.title;
+
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (error) {
+          // zamknięcie systemowego okna to nie błąd — nic nie pokazujemy
+          if ((error as DOMException | null)?.name === "AbortError") return;
+          // inny błąd: zostaje skopiowanie linku
+        }
+      }
+
+      const copied = await copyText(url);
+      showToast(copied ? "skopiowano link" : "nie udało się skopiować linku");
+    });
+  }
+</script>
