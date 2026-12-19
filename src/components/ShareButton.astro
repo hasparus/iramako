@@ -101,6 +101,18 @@ const { title, url } = Astro.props;
     }
   };
 
+  // przeglądarka może mieć navigator.share, a jednak nie mieć czym udostępnić
+  // tego linku (np. pulpit bez celu udostępniania) — wtedy od razu kopiujemy
+  // adres zamiast wywoływać okno, które i tak się nie otworzy
+  const canShareLink = (title: string, url: string) => {
+    if (typeof navigator.canShare !== "function") return true;
+    try {
+      return navigator.canShare({ title, url });
+    } catch {
+      return false;
+    }
+  };
+
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-share]",
   )) {
@@ -108,7 +120,10 @@ const { title, url } = Astro.props;
       const url = button.dataset.shareUrl ?? window.location.href;
       const title = button.dataset.shareTitle ?? document.title;
 
-      if (typeof navigator.share === "function") {
+      if (
+        typeof navigator.share === "function" &&
+        canShareLink(title, url)
+      ) {
         try {
           await navigator.share({ title, url });
           return;
