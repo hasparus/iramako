@@ -1,0 +1,134 @@
+---
+import ShareIcon from "./icons/Share.astro";
+
+interface Props {
+  url: string;
+  title: string;
+  class?: string;
+}
+
+const { url, title, class: className } = Astro.props;
+---
+
+{
+  /* sized in em so the button lines up with the heading next to it: the parent
+    sets the font-size, we match the heading's first line box (1.05em) and
+    centre the glyph inside it, so a wrapped title never pushes the icon down.
+    hidden until JS is confirmed (the page adds .js to <html> before first
+    paint) — without JS the control would do nothing */
+}
+<span class:list={["inline-flex shrink-0", className]}>
+  <button
+    type="button"
+    class="share-btn h-[1.05em] w-[1em] items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-ink/5 hover:text-ink"
+    aria-label="udostępnij"
+    title="udostępnij"
+    data-share
+    data-share-url={url}
+    data-share-title={title}
+  >
+    <ShareIcon />
+  </button>
+  <span class="share-toast" data-share-toast role="status" aria-live="polite"
+  ></span>
+</span>
+
+<style>
+  .share-btn {
+    display: none;
+  }
+  :global(:root.js) .share-btn {
+    display: flex;
+  }
+  /* the confirmation sits outside the flow (fixed) so showing it never reflows
+     the title next to it */
+  .share-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 50;
+    transform: translateX(-50%);
+    padding: 0.45rem 1rem;
+    border-radius: 9999px;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .share-toast.is-visible {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .share-toast {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-share]");
+  const toast = document.querySelector<HTMLElement>("[data-share-toast]");
+  let toastTimer: number | undefined;
+
+  const confirm = (message: string) => {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(
+      () => toast.classList.remove("is-visible"),
+      2200,
+    );
+  };
+
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // fallback: textarea + execCommand still copies where the async clipboard
+      // API is missing (older browser, insecure context, denied permission)
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.readOnly = true;
+      area.setAttribute("aria-hidden", "true");
+      area.style.cssText =
+        "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+      document.body.append(area);
+      area.select();
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {}
+      area.remove();
+      return copied;
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener("click", async () => {
+      const url = button.dataset.shareUrl || location.href;
+      const title = button.dataset.shareTitle || document.title;
+      // phones get the system share sheet; desktop copies the link and confirms
+      const nativeShare =
+        matchMedia("(pointer: coarse)").matches &&
+        typeof navigator.share === "function";
+      if (nativeShare) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (error) {
+          // dismissing the sheet is a choice, not a failure — don't copy
+          if (error instanceof DOMException && error.name === "AbortError")
+            return;
+        }
+      }
+      const copied = await copy(url);
+      confirm(copied ? "skopiowano link" : "nie udało się skopiować");
+    });
+  }
+</script>
