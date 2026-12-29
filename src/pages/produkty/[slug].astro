@@ -236,6 +236,11 @@ const schema = {
                 {product.fullName}<br />
                 {product.line}
               </p>
+              {product.tagline && (
+                <p class="mt-6 mb-6 text-[clamp(1rem,1.05vw,1.1rem)] italic leading-relaxed">
+                  {product.tagline}
+                </p>
+              )}
               <p class="m-0">{product.intro}</p>
               <p class="mt-4">{product.origin}</p>
               <dl class="mt-6 space-y-2">

@@ -53,6 +53,8 @@ interface ProductBase {
 interface Fragrance extends ProductBase {
   category: "zapachy";
   origin: string;
+  /** jednozdaniowy opis zapachu, wyświetlany pod linią Eau de Toilette */
+  tagline?: string;
   notes: { name: string; description: string }[];
   allergens: string;
 }
@@ -555,6 +557,7 @@ export const products: Product[] = [
     ogDescription:
       "uno to botaniczna woda toaletowa z Wrocławia. Cytrusową bergamotkę dopełniają liście fiołka, czystek i tonka.",
     accent: "#849562",
+    tagline: "Świetlisty i przestrzenny jak letnie, złociste popołudnie.",
     notes: [
       { name: "Rodzina zapachowa", description: "zielono balsamiczna, z cytrusowymi akcentami" },
       { name: "Nuty głowy", description: "bergamotka" },
