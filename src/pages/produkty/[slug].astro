@@ -237,7 +237,7 @@ const schema = {
                 {product.fullName}<br />
                 {product.line}
               </p>
-              {product.tagline && (
+              {product.slug === "uno" && product.tagline && (
                 <p class="my-8 text-[0.95em] italic leading-relaxed">
                   {noOrphans(product.tagline)}
                 </p>
