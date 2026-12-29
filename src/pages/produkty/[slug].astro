@@ -9,6 +9,7 @@ import Button from "../../components/Button.astro";
 import ContactIcon from "../../components/icons/Contact.astro";
 import { products } from "../../data/products";
 import { ogImagePath } from "../../lib/og";
+import { noOrphans } from "../../lib/typography";
 
 export function getStaticPaths() {
   return products.map((product) => ({
@@ -237,8 +238,8 @@ const schema = {
                 {product.line}
               </p>
               {product.tagline && (
-                <p class="mt-6 mb-6 text-[clamp(1rem,1.05vw,1.1rem)] italic leading-relaxed">
-                  {product.tagline}
+                <p class="my-8 text-[clamp(1rem,1.05vw,1.1rem)] italic leading-relaxed">
+                  {noOrphans(product.tagline)}
                 </p>
               )}
               <p class="m-0">{product.intro}</p>
